@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Order Confirmed – Magic Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#070708;--pink:#f72585;--orange:#fb8500;
+  --gold:#e8b84b;--white:#fff;--gray:rgba(255,255,255,.5);
+  --border:rgba(255,255,255,.1);--green:#22c55e;
+  --font:'Syne',sans-serif;--body:'DM Sans',sans-serif;
+  --ps5:#003791;--xbox:#107C10;
+}
+body{font-family:var(--body);background:var(--black);color:var(--white);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:2rem 1.25rem}
+
+.logo{font-family:var(--font);font-size:1rem;font-weight:800;
+  background:linear-gradient(90deg,var(--pink),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:2.5rem}
+
+.check{width:72px;height:72px;border-radius:50%;margin:0 auto 1.75rem;
+  background:linear-gradient(135deg,var(--green),#16a34a);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+  animation:pop .4s cubic-bezier(.175,.885,.32,1.275) both}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+h1{font-family:var(--font);font-size:clamp(1.6rem,5vw,2.5rem);
+  font-weight:800;letter-spacing:-1px;margin-bottom:.6rem}
+
+.sub{color:var(--gray);font-size:.95rem;max-width:420px;margin:0 auto 2rem;line-height:1.7}
+
+/* ORDER CARD */
+.order-card{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:16px;padding:1.5rem 1.75rem;max-width:400px;width:100%;
+  margin:0 auto 2rem;text-align:left
+}
+.platform-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.3rem .8rem;border-radius:50px;font-family:var(--font);
+  font-size:.72rem;font-weight:800;letter-spacing:.5px;margin-bottom:1rem
+}
+.badge-ps5{background:rgba(0,55,145,.2);border:1px solid var(--ps5);color:#6b9fff}
+.badge-xbox{background:rgba(16,124,16,.2);border:1px solid var(--xbox);color:#6bcf6b}
+
+.order-row{display:flex;justify-content:space-between;align-items:center;
+  padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.88rem}
+.order-row:last-child{border:none;padding-top:.75rem;
+  font-family:var(--font);font-size:1rem;font-weight:800}
+.order-row span:first-child{color:var(--gray)}
+
+/* BONUS */
+.bonus{
+  max-width:400px;width:100%;margin:0 auto 2rem;
+  background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);
+  border-radius:12px;padding:1rem 1.25rem;text-align:left
+}
+.bonus-title{font-family:var(--font);font-weight:800;color:var(--green);
+  font-size:.8rem;margin-bottom:.3rem}
+.bonus-text{font-size:.82rem;color:rgba(255,255,255,.8);line-height:1.6}
+.bonus-text strong{color:var(--gold)}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:.85rem;
+  max-width:360px;width:100%;margin:0 auto 2rem;text-align:left}
+.step{display:flex;align-items:flex-start;gap:.85rem}
+.step-icon{width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.done{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3)}
+.pending{background:rgba(255,255,255,.06);border:1px solid var(--border)}
+.step-text strong{font-size:.85rem;font-weight:600;display:block;margin-bottom:.1rem}
+.step-text span{font-size:.75rem;color:var(--gray)}
+
+.btn-back{
+  display:inline-block;padding:.8rem 2rem;border-radius:50px;
+  background:linear-gradient(135deg,var(--pink),var(--orange));
+  color:#fff;text-decoration:none;font-family:var(--font);
+  font-size:.88rem;font-weight:800;letter-spacing:.3px;transition:opacity .2s
+}
+.btn-back:active{opacity:.85}
+</style>
+</head>
+<body>
+
+<div class="logo">Magic Market</div>
+
+<div class="check">✓</div>
+<h1>Order Confirmed!</h1>
+<p class="sub">Thank you for your preorder. A confirmation email has been sent to <strong id="s-email">your inbox</strong>.</p>
+
+<div class="order-card">
+  <div class="platform-badge" id="plat-badge">🎮 PlayStation 5</div>
+  <div class="order-row"><span>Product</span><span id="s-product">GTA VI — Standard</span></div>
+  <div class="order-row"><span>Edition</span><span id="s-edition">Standard</span></div>
+  <div class="order-row"><span>Platform</span><span id="s-platform">PlayStation 5</span></div>
+  <div class="order-row"><span>Order #</span><span id="s-order">—</span></div>
+  <div class="order-row"><span>Total paid</span><span id="s-total">—</span></div>
+</div>
+
+<div class="bonus">
+  <div class="bonus-title">🎁 Your Free Bonus</div>
+  <div class="bonus-text"><strong>$600,000 GTA Online Cash</strong> will be credited to your Rockstar account within 48h of the game's release.</div>
+</div>
+
+<div class="steps">
+  <div class="step">
+    <div class="step-icon done">✓</div>
+    <div class="step-text">
+      <strong>Payment received</strong>
+      <span>Your order is secured</span>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-icon done">✉</div>
+    <div class="step-text">
+      <strong>Confirmation email sent</strong>
+      <span>Check your inbox (and spam)</span>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-icon pending">📦</div>
+    <div class="step-text">
+      <strong>Ships on release day</strong>
+      <span>You'll get a tracking notification</span>
+    </div>
+  </div>
+</div>
+
+<a href="/" class="btn-back">Back to store</a>
+
+<script>
+const p = new URLSearchParams(location.search);
+
+// Récupérer les infos depuis l'URL
+const productFull = p.get('product') || '';  
+// Format: "GTA VI – Standard Edition – PlayStation 5"
+const email   = p.get('email')      || '';
+const session = p.get('session_id') || '';
+
+// Détecter plateforme et édition depuis le nom du produit
+const isXbox    = productFull.toLowerCase().includes('xbox');
+const isUltimate= productFull.toLowerCase().includes('ultimate');
+const platform  = isXbox ? 'Xbox Series X' : 'PlayStation 5';
+const edition   = isUltimate ? 'Ultimate Edition' : 'Standard Edition';
+const price     = isUltimate ? '$89' : '$59';
+const platIcon  = isXbox ? '🟢' : '🎮';
+
+// Remplir la page
+document.getElementById('s-email').textContent   = email || 'your inbox';
+document.getElementById('s-product').textContent = 'GTA VI — ' + (isUltimate ? 'Ultimate' : 'Standard');
+document.getElementById('s-edition').textContent = edition;
+document.getElementById('s-platform').textContent= platform;
+document.getElementById('s-total').textContent   = price;
+document.getElementById('plat-badge').textContent= platIcon + ' ' + platform;
+document.getElementById('plat-badge').className  = 'platform-badge ' + (isXbox ? 'badge-xbox' : 'badge-ps5');
+
+if(session){
+  document.getElementById('s-order').textContent = '#' + session.slice(-8).toUpperCase();
+}
+</script>
+</body>
+</html>

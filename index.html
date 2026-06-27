@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Checkout – Magic Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --black:#070708;--pink:#f72585;--orange:#fb8500;
+  --gold:#e8b84b;--white:#fff;--gray:rgba(255,255,255,.5);
+  --card:rgba(255,255,255,.05);--border:rgba(255,255,255,.1);
+  --font:'Syne',sans-serif;--body:'DM Sans',sans-serif;
+  --ps5:#003791;--xbox:#107C10;--green:#22c55e;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--body);background:var(--black);color:var(--white);min-height:100vh}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  padding:.85rem 5%;background:rgba(7,7,8,.97);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border)}
+.nav-logo{font-family:var(--font);font-size:1.1rem;font-weight:800;
+  background:linear-gradient(90deg,var(--pink),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* PROMO BANNER */
+.promo-banner{
+  margin-top:62px;padding:.75rem 1rem;text-align:center;
+  background:linear-gradient(90deg,rgba(247,37,133,.15),rgba(251,133,0,.15));
+  border-bottom:1px solid rgba(251,133,0,.2);font-size:.82rem;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap
+}
+.promo-badge{
+  background:linear-gradient(90deg,var(--pink),var(--orange));
+  color:#fff;font-family:var(--font);font-size:.7rem;font-weight:800;
+  padding:.2rem .6rem;border-radius:50px;letter-spacing:.5px;white-space:nowrap
+}
+.promo-text{color:rgba(255,255,255,.9);font-weight:500}
+.promo-text strong{color:var(--gold)}
+.promo-countdown{font-family:var(--font);font-weight:800;color:var(--orange);white-space:nowrap}
+
+/* LAYOUT */
+.page{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 60px;
+  display:grid;grid-template-columns:1fr 1fr;gap:1.75rem;align-items:start}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+.order-card{position:sticky;top:70px}
+.sec-lbl{font-size:.67rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gray);margin-bottom:.85rem;font-family:var(--font)}
+
+/* EDITION SELECTOR */
+.edition-wrap{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1.4rem}
+.ed-btn{
+  padding:.85rem .5rem;border-radius:10px;border:2px solid var(--border);
+  background:transparent;color:var(--gray);font-family:var(--font);
+  font-size:.8rem;font-weight:700;cursor:pointer;text-align:center;
+  transition:all .2s;min-height:70px;-webkit-tap-highlight-color:transparent
+}
+.ed-btn:active{transform:scale(.97)}
+.ed-price{display:block;font-size:1.1rem;font-weight:800;margin-bottom:.15rem;
+  background:linear-gradient(90deg,var(--pink),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ed-btn.active{border-color:var(--orange);background:rgba(251,133,0,.1);color:#fff}
+.ed-btn.active.prem{border-color:var(--gold);background:rgba(232,184,75,.1)}
+.ed-btn.active.prem .ed-price{background:linear-gradient(90deg,#b8860b,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* PLATFORM SELECTOR */
+.plat-wrap{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:1.4rem}
+.plat-btn{
+  padding:.7rem .5rem;border-radius:10px;border:2px solid var(--border);
+  background:transparent;color:var(--gray);font-family:var(--font);
+  font-size:.82rem;font-weight:700;cursor:pointer;text-align:center;
+  transition:all .2s;min-height:54px;-webkit-tap-highlight-color:transparent
+}
+.plat-btn:active{transform:scale(.97)}
+.plat-icon{font-size:1rem;display:block;margin-bottom:.1rem}
+.plat-btn.ps5.active{border-color:var(--ps5);color:#fff;background:rgba(0,55,145,.18)}
+.plat-btn.xbox.active{border-color:var(--xbox);color:#fff;background:rgba(16,124,16,.18)}
+
+/* SUMMARY */
+.product-line{display:flex;align-items:center;gap:.85rem;margin-bottom:1.1rem}
+.prod-badge{width:46px;height:46px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  border:2px solid var(--border);background:rgba(255,255,255,.04)}
+.prod-name{font-family:var(--font);font-size:.88rem;font-weight:700;line-height:1.3}
+.prod-sub{font-size:.73rem;color:var(--gray);margin-top:.12rem}
+hr{border:none;border-top:1px solid var(--border);margin:.85rem 0}
+.price-row{display:flex;justify-content:space-between;font-size:.83rem;color:var(--gray);margin-bottom:.38rem}
+.price-row.total{font-family:var(--font);font-size:1rem;font-weight:800;color:#fff;margin-top:.6rem}
+.price-row.total .val{background:linear-gradient(90deg,var(--pink),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.price-row.total.prem-total .val{background:linear-gradient(90deg,#b8860b,var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* BONUS BOX */
+.bonus{
+  margin-top:.85rem;padding:.75rem 1rem;
+  background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);
+  border-radius:10px;font-size:.78rem;line-height:1.6
+}
+.bonus-title{font-family:var(--font);font-weight:800;color:var(--green);
+  font-size:.8rem;margin-bottom:.2rem}
+.bonus span{color:var(--gold);font-weight:700}
+
+.secure{display:flex;align-items:center;gap:.5rem;margin-top:.85rem;
+  font-size:.72rem;color:var(--gray);padding:.5rem .8rem;
+  background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.12);border-radius:8px}
+
+/* FORM */
+.form-title{font-family:var(--font);font-size:1.1rem;font-weight:800;margin-bottom:1.3rem}
+.form-group{margin-bottom:.9rem}
+label{display:block;font-size:.7rem;font-weight:600;letter-spacing:.5px;
+  color:var(--gray);margin-bottom:.38rem;text-transform:uppercase}
+input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--border);
+  border-radius:8px;padding:.78rem 1rem;color:#fff;font-family:var(--body);
+  font-size:16px;outline:none;transition:border .2s;
+  -webkit-appearance:none;appearance:none;min-height:48px}
+input:focus{border-color:var(--pink)}
+input::placeholder{color:rgba(255,255,255,.3)}
+#card-element{background:rgba(255,255,255,.06);border:1px solid var(--border);
+  border-radius:8px;padding:.85rem 1rem;transition:border .2s;min-height:48px}
+#card-element.focused{border-color:var(--pink)}
+#card-errors{color:#ff6b6b;font-size:.78rem;margin-top:.4rem;min-height:1rem}
+
+.btn-pay{
+  width:100%;margin-top:1.3rem;padding:1rem;border:none;border-radius:12px;
+  background:linear-gradient(135deg,var(--pink),var(--orange));
+  color:#fff;font-family:var(--font);font-size:.95rem;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:.5rem;min-height:52px;-webkit-tap-highlight-color:transparent;
+  transition:opacity .2s;letter-spacing:.3px
+}
+.btn-pay.prem-btn{background:linear-gradient(135deg,#8B6914,var(--gold))}
+.btn-pay:active{opacity:.85}
+.btn-pay:disabled{opacity:.5;cursor:not-allowed}
+.btn-pay .spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn-pay.loading .spinner{display:block}
+.btn-pay.loading .btn-text{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pay-note{text-align:center;font-size:.7rem;color:var(--gray);margin-top:.8rem;line-height:1.7}
+
+@media(max-width:680px){
+  .page{grid-template-columns:1fr;padding:1rem 1rem 40px;gap:1.1rem}
+  .order-card{position:static}
+  input,.btn-pay{min-height:50px}
+  .ed-btn{min-height:64px}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="nav-logo">Magic Market</div></nav>
+
+<div class="promo-banner">
+  <span class="promo-badge">🎁 BONUS</span>
+  <span class="promo-text">Get <strong>$600,000 GTA Online Cash</strong> — FREE with every preorder</span>
+  <span class="promo-countdown" id="promo-cd"></span>
+</div>
+
+<div class="page">
+
+  <!-- ORDER SUMMARY -->
+  <div class="card order-card">
+
+    <div class="sec-lbl">Choose your edition</div>
+    <div class="edition-wrap">
+      <button class="ed-btn active" id="btn-std" onclick="setEdition('standard')">
+        <span class="ed-price">$59</span>Standard
+      </button>
+      <button class="ed-btn prem" id="btn-prem" onclick="setEdition('ultimate')">
+        <span class="ed-price">$89</span>Ultimate
+      </button>
+    </div>
+
+    <div class="sec-lbl">Choose your platform</div>
+    <div class="plat-wrap">
+      <button class="plat-btn ps5 active" id="btn-ps5" onclick="setPlatform('ps5')">
+        <span class="plat-icon">🎮</span>PlayStation 5
+      </button>
+      <button class="plat-btn xbox" id="btn-xbox" onclick="setPlatform('xbox')">
+        <span class="plat-icon">🟢</span>Xbox Series X
+      </button>
+    </div>
+
+    <div class="sec-lbl">Order summary</div>
+    <div class="product-line">
+      <div class="prod-badge" id="prod-badge">🎮</div>
+      <div>
+        <div class="prod-name" id="prod-name">GTA VI — Standard Edition</div>
+        <div class="prod-sub" id="prod-sub">PlayStation 5 · Preorder</div>
+      </div>
+    </div>
+    <hr/>
+    <div class="price-row"><span>Subtotal</span><span id="price-sub">$89</span></div>
+    <div class="price-row"><span>Shipping</span><span>Free</span></div>
+    <div class="price-row"><span>Taxes</span><span>Included</span></div>
+    <div class="price-row total" id="total-row"><span>Total</span><span class="val" id="price-total">$89</span></div>
+
+    <div class="bonus">
+      <div class="bonus-title">🎁 Included Free — Every Edition</div>
+      <span>$600,000 GTA Online Cash</span> — valid until <strong>July 25</strong>
+    </div>
+    <div class="secure">🔒 Secured by Stripe · SSL encrypted</div>
+  </div>
+
+  <!-- PAYMENT FORM -->
+  <div class="card">
+    <div class="form-title">Payment details</div>
+    <form id="payment-form" novalidate>
+      <div class="form-group">
+        <label>Full name</label>
+        <input type="text" id="name" placeholder="Jason Smith" autocomplete="name" inputmode="text" required/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="jason@email.com" autocomplete="email" inputmode="email" required/>
+      </div>
+      <hr/>
+      <div class="form-group">
+        <label>Card details</label>
+        <div id="card-element"></div>
+        <div id="card-errors" role="alert"></div>
+      </div>
+      <button class="btn-pay" id="submit-btn" type="submit">
+        <div class="spinner"></div>
+        <span class="btn-text">Pay now · <span id="btn-price">$89</span></span>
+      </button>
+      <p class="pay-note">SSL encrypted · 14-day refund policy</p>
+    </form>
+  </div>
+</div>
+
+<script>
+const PRICES  = {standard:59, ultimate:89};
+const NAMES   = {standard:'GTA VI — Standard Edition', ultimate:'GTA VI — Ultimate Edition'};
+const PLAT    = {ps5:'PlayStation 5', xbox:'Xbox Series X'};
+const BADGE   = {ps5:'🎮', xbox:'🟢'};
+
+const params  = new URLSearchParams(location.search);
+let edition   = params.get('edition')  || 'standard';
+let platform  = params.get('platform') || 'ps5';
+
+function setEdition(e){
+  edition=e;
+  document.getElementById('btn-std').className ='ed-btn'+(e==='standard'?' active':'');
+  document.getElementById('btn-prem').className='ed-btn prem'+(e==='ultimate'?' active':'');
+  document.getElementById('submit-btn').className='btn-pay'+(e==='ultimate'?' prem-btn':'');
+  document.getElementById('total-row').className='price-row total'+(e==='ultimate'?' prem-total':'');
+  update();
+}
+function setPlatform(p){
+  platform=p;
+  document.getElementById('btn-ps5').className ='plat-btn ps5' +(p==='ps5' ?' active':'');
+  document.getElementById('btn-xbox').className='plat-btn xbox'+(p==='xbox'?' active':'');
+  update();
+}
+function update(){
+  const price=PRICES[edition];
+  document.getElementById('prod-name').textContent =NAMES[edition];
+  document.getElementById('prod-sub').textContent  =PLAT[platform]+' · Preorder';
+  document.getElementById('prod-badge').textContent=BADGE[platform];
+  document.getElementById('price-sub').textContent ='$'+price;
+  document.getElementById('price-total').textContent='$'+price;
+  document.getElementById('btn-price').textContent ='$'+price;
+}
+setEdition(edition); setPlatform(platform); update();
+
+// Countdown to July 25
+function updateCountdown(){
+  const end=new Date('2026-07-25T23:59:59');
+  const now=new Date();
+  const diff=end-now;
+  if(diff<=0){document.getElementById('promo-cd').textContent='Offer expired';return;}
+  const d=Math.floor(diff/86400000);
+  const h=Math.floor((diff%86400000)/3600000);
+  const m=Math.floor((diff%3600000)/60000);
+  document.getElementById('promo-cd').textContent=`⏱ ${d}d ${h}h ${m}m left`;
+}
+updateCountdown(); setInterval(updateCountdown,60000);
+
+// Stripe
+const stripe=Stripe('pk_live_51Rc3y2JHdJn1S3vYgfV1FG5PsovYC3hALTpXDqX4QTYRATsDUndmOA7mslW8hdJUchiS4wFajnIcn6KtP31cVu8n00FpCdSG1M');
+const elements=stripe.elements();
+const card=elements.create('card',{
+  style:{base:{color:'#fff',fontFamily:'"DM Sans",sans-serif',fontSize:'16px',
+    '::placeholder':{color:'rgba(255,255,255,.35)'},iconColor:'#fb8500'},
+    invalid:{color:'#ff6b6b',iconColor:'#ff6b6b'}}
+});
+card.mount('#card-element');
+card.on('focus',()=>document.getElementById('card-element').classList.add('focused'));
+card.on('blur', ()=>document.getElementById('card-element').classList.remove('focused'));
+card.on('change',e=>{document.getElementById('card-errors').textContent=e.error?e.error.message:'';});
+
+document.getElementById('payment-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const btn=document.getElementById('submit-btn');
+  btn.classList.add('loading');btn.disabled=true;
+  try{
+    const res=await fetch('/create-checkout',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({edition,platform,
+        email:document.getElementById('email').value,
+        name:document.getElementById('name').value})
+    });
+    const data=await res.json();
+    if(data.error)throw new Error(data.error);
+    const r=await stripe.redirectToCheckout({sessionId:data.sessionId});
+    if(r.error)throw new Error(r.error.message);
+  }catch(err){
+    document.getElementById('card-errors').textContent=err.message;
+    btn.classList.remove('loading');btn.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
